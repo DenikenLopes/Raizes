@@ -1,0 +1,11 @@
+#Modelos para criação do banco de dados:
+
+Entidades:
+
+-Produto
+-Cliente
+-Pedido
+-Estoque
+
+Unidade (franquia 1, 2 ...)
+Funcionario

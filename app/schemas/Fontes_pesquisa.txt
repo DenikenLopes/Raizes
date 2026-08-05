@@ -1,0 +1,2 @@
+sobre pydantic/BaseModel:
+https://www.youtube.com/watch?v=xcUugzK3nT8

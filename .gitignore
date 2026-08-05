@@ -1,0 +1,24 @@
+# Ambiente virtual (venv)
+venv/
+.venv/
+env/
+
+# Arquivos temporários do Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Pastas de ferramentas e testes
+.pytest_cache/
+.tox/
+.coverage
+htmlcov/
+
+# Configurações do editor de código (VS Code, PyCharm, etc.)
+.vscode/
+.idea/
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
