@@ -11,3 +11,10 @@ class Atualiza_Cliente(BaseModel):
     email: str
     tel: str
     
+class RespostaCliente(BaseModel):
+    id:int
+    nome: str
+    email: str
+    tel: str
+    ativo: bool = True
+    

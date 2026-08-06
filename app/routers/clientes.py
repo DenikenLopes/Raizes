@@ -1,9 +1,12 @@
 from fastapi import APIRouter
 from fastapi import Depends, HTTPException
 from app.lgpd import email_anonimo, tel_anonimo
+from app.auth_usuario import administrador, equipe
 
 from app.schemas.cliente import Cria_Cliente
 from app.models.cliente import Cliente
+from app.models.usuario import Usuario
+
 #banco
 from app.database import get_raizes_db
 from sqlalchemy.orm import Session
@@ -22,7 +25,10 @@ def listar_clientes(db: Session = Depends(get_raizes_db)):
     return clientes
 
 @router.get("/clientes/auditoria")
-def listar_clientes_auditor(db: Session = Depends(get_raizes_db)):
+def listar_clientes_auditor(cliente_id: int | None = None, db: Session = Depends(get_raizes_db), usuario_atual: Usuario = Depends(administrador)):
+
+    if cliente_id:
+         return db.query(Cliente).filter(Cliente.id == cliente_id).first()
 
     clientes = db.query(Cliente).all()
 
@@ -68,7 +74,15 @@ def criar_cliente(cliente: Cria_Cliente, db: Session = Depends(get_raizes_db)):
     db.commit()
     db.refresh(novo_cliente)
 
-    return novo_cliente
+    return  {
+
+        "id": novo_cliente.id,
+        "nome": novo_cliente.nome,
+        "email": email_anonimo(novo_cliente.email),
+        "tel": tel_anonimo(novo_cliente.tel),
+        "ativo": novo_cliente.ativo
+        
+    }
 
 
 @router.delete("/clientes/{cliente_id}")
