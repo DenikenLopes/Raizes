@@ -6,7 +6,7 @@ class Cliente(Base):
     __tablename__ = "clientes"
     id = Column(Integer, primary_key=True)
     nome = Column(String)
-    email = Column(String)
+    email = Column(String, unique=True, nullable= False)
     tel = Column(String)
 
     lgpd = Column(Boolean, default=False)
