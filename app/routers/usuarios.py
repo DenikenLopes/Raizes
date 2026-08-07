@@ -14,19 +14,37 @@ from app.auth_usuario import administrador, equipe
 from fastapi import APIRouter
 router = APIRouter()
 
-@router.get("/usuario/auditoria")
-def listar_Usuario(usuario_id: int | None = None, db: Session = Depends(get_raizes_db), usuario_atual: Usuario = Depends(administrador)): # usuario_atual: Usuario = Depends(administrador)
 
-    if usuario_id:
-         return db.query(Usuario).filter(Usuario.id == usuario_id).first()
+@router.get("/usuario/meu")
+def meu_usuario(usuario_atual: Usuario = Depends(obter_usuario_atual)):
+    
+    return {
+        "id": usuario_atual.id,
+        "nome": usuario_atual.nome,
+        "email": usuario_atual.email,
+        "perfil": usuario_atual.perfil
+    }
 
-    usuario = db.query(Usuario).all()
 
-    if not usuario:
-        raise HTTPException(status_code=404, detail="Nenhum usuario cadastrado")
+@router.put("/usuarios/meu", response_model=RespostaUsuario)
+def atualizar_meu_usuario(dados: AtualizaUsuario, db: Session = Depends(get_raizes_db), 
+                          usuario_atual: Usuario = Depends(obter_usuario_atual)):
+   
+    email = (db.query(Usuario).filter(Usuario.email == dados.email, Usuario.id != usuario_atual.id).first())
 
-    return usuario
+    if email:
+        raise HTTPException(
+            status_code=400,
+            detail="E-mail já cadastrado."
+        )
 
+    usuario_atual.nome = dados.nome
+    usuario_atual.email = dados.email
+
+    db.commit()
+    db.refresh(usuario_atual)
+
+    return usuario_atual
 
 @router.post("/usuario", response_model=RespostaUsuario, status_code = 201 )
 def Criar_Usuario(usuario: CriaUsuario, db: Session=Depends(get_raizes_db)):
@@ -73,12 +91,27 @@ def login(login: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(ge
     token = criar_token({"sub": usuario.email})
 
     return {
-        
+
         "Usuário": usuario.nome,
         "access_token": token,
         "token_type": "bearer"
 
     }
+
+
+@router.get("/usuario/auditoria")
+def listar_Usuario(usuario_id: int | None = None, db: Session = Depends(get_raizes_db), usuario_atual: Usuario = Depends(administrador)): # usuario_atual: Usuario = Depends(administrador)
+
+    if usuario_id:
+         return db.query(Usuario).filter(Usuario.id == usuario_id).first()
+
+    usuario = db.query(Usuario).all()
+
+    if not usuario:
+        raise HTTPException(status_code=404, detail="Nenhum usuario cadastrado")
+
+    return usuario
+
 
 @router.delete("/usuarios/{usuario_id}")
 def desativar_usuario(usuario_id: int, db: Session = Depends(get_raizes_db), usuario_atual: Usuario = Depends(administrador)):
@@ -124,36 +157,9 @@ def atualizar_usuario_admin(usuario_id: int, dados: AtualizaUsuarioAdmin, db: Se
     return usuario
 
 
-@router.put("/usuarios/meu", response_model=RespostaUsuario)
-def atualizar_meu_usuario(dados: AtualizaUsuario, db: Session = Depends(get_raizes_db), 
-                          usuario_atual: Usuario = Depends(obter_usuario_atual)):
-   
-    email = (db.query(Usuario).filter(Usuario.email == dados.email, Usuario.id != usuario_atual.id).first())
-
-    if email:
-        raise HTTPException(
-            status_code=400,
-            detail="E-mail já cadastrado."
-        )
-
-    usuario_atual.nome = dados.nome
-    usuario_atual.email = dados.email
-
-    db.commit()
-    db.refresh(usuario_atual)
-
-    return usuario_atual
 
 
-@router.get("/usuario/meu")
-def meu_usuario(usuario_atual: Usuario = Depends(obter_usuario_atual)):
-    
-    return {
-        "id": usuario_atual.id,
-        "nome": usuario_atual.nome,
-        "email": usuario_atual.email,
-        "perfil": usuario_atual.perfil
-    }
+
 
 
 
