@@ -3,7 +3,8 @@ from fastapi import Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from app.database import get_raizes_db
 
-
+from app.models.usuario import Usuario
+from app.auth_usuario import obter_usuario_atual, equipe
 from app.schemas.pedido import CriarPedido, AtualizarStatus
 from app.schemas.pedido import CanalPedido
 from app.models.pedido import Pedido
@@ -13,13 +14,28 @@ from app.models.unidade import Unidade
 
 router = APIRouter()
 
+#---------------------------------------------------
+#LISTAR:
+
+@router.get("/pedidos")
+def listar_pedido(canal_pedido: CanalPedido | None = Query(default=None, alias="CanalPedido"), db: Session = Depends(get_raizes_db), 
+                  usuario_atual: Usuario = Depends(equipe)):
+    
+    consulta = db.query(Pedido)
+
+    if canal_pedido is not None:
+        consulta = consulta.filter(Pedido.canal_pedido == canal_pedido.value)
+
+    return consulta.all()
+
+
 #---------------------------------------------
 #NOVO PEDIDO:
 
 @router.post("/pedidos")
 def cria_pedidos(pedido: CriarPedido, db: Session = Depends(get_raizes_db)):
     
-    cliente = db.query(Cliente).filter(Cliente.id == pedido.cliente_id).first()
+    cliente = db.query(Cliente).filter(Cliente.id == pedido.cliente_id, Cliente.ativo == True).first()
 
     if not cliente:
         raise HTTPException(status_code=404, detail="Cliente não encontrado")
@@ -45,11 +61,23 @@ def cria_pedidos(pedido: CriarPedido, db: Session = Depends(get_raizes_db)):
 
     return novo_pedido
 
+
+@router.get("/pedidos/{pedido_id}")
+def buscar_pedido(pedido_id: int, db: Session = Depends(get_raizes_db)):
+
+    pedido = db.query(Pedido).filter(Pedido.id == pedido_id).first()
+
+    if not pedido:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+
+    return pedido
+
 #------------------------------------------------
 #ATUALIZAR STATUS
 
 @router.put("/pedidos/{pedido_id}/status")
-def Atualizar_Status(pedido_id: int, estado: AtualizarStatus, db: Session = Depends(get_raizes_db)):
+def Atualizar_Status(pedido_id: int, estado: AtualizarStatus, db: Session = Depends(get_raizes_db), 
+                     usuario_atual: Usuario = Depends(equipe)):
     
     pedido = db.query(Pedido).filter(Pedido.id == pedido_id).first()
 
@@ -62,20 +90,6 @@ def Atualizar_Status(pedido_id: int, estado: AtualizarStatus, db: Session = Depe
     db.refresh(pedido)
 
     return pedido
-
-
-#---------------------------------------------------
-#LISTAR:
-
-@router.get("/pedidos")
-def listar_pedido(canal_pedido: CanalPedido | None = Query(default=None, alias="CanalPedido"), db: Session = Depends(get_raizes_db)):
-    
-    consulta = db.query(Pedido)
-
-    if canal_pedido is not None:
-        consulta = consulta.filter(Pedido.canal_pedido == canal_pedido.value)
-
-    return consulta.all()
 
 
 #----------------------------------------------------
@@ -95,16 +109,7 @@ def calcular_total(pedido_id: int, db: Session = Depends(get_raizes_db)):
         total += i.quantidade * i.preco_unitario
 
     return {
-        "pedido": pedido_id,
+        "pedido_id": pedido_id,
         "valor total": total
     }
 
-@router.get("/pedidos/{pedido_id}")
-def buscar_pedido(pedido_id: int, db: Session = Depends(get_raizes_db)):
-
-    pedido = db.query(Pedido).filter(Pedido.id == pedido_id).first()
-
-    if not pedido:
-        raise HTTPException(status_code=404, detail="Pedido não encontrado")
-
-    return pedido
