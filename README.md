@@ -1,28 +1,28 @@
 ## **RAÍZES DO NORDESTE - API**
 
-API REST desenvolvida com FastAPI, SQLAlchemy e SQLite(PARA TESTE), 
-criada para gerenciar a operação da 
-rede fictícia de lanchonetes Raízes do Nordeste.
+API REST desenvolvida com FastAPI, SQLAlchemy e SQLite(PARA TESTE),  
+criada para gerenciar a operação da   
+rede fictícia de lanchonetes Raízes do Nordeste.  
 
-O sistema permite o gerenciamento de 
-clientes, produtos, estoques, unidades, 
-pedidos, pagamentos e autenticação de usuários.
+O sistema permite o gerenciamento de  
+clientes, produtos, estoques, unidades,  
+pedidos, pagamentos e autenticação de usuários.  
 
-**FUNCIONALIDADES**:
+**FUNCIONALIDADES**:  
 
-  -Autenticação com JWT;
-  -Controle de acesso por perfil;
-  -Cadastro de clientes;
-  -Cadastro de usuários;
-  -Cadastro de produtos;
-  -Cadastro de unidades;
-  -Controle de estoque;
-  -Gerenciamento de pedidos;
-  -Gerenciamento de itens do pedido;
-  -Processamento de pagamentos;
-  -Adequação à LGPD;
-  -Auditoria;
-  -Consulta ao cardápio.
+  -Autenticação com JWT;  
+  -Controle de acesso por perfil;  
+  -Cadastro de clientes;  
+  -Cadastro de usuários;  
+  -Cadastro de produtos;  
+  -Cadastro de unidades;  
+  -Controle de estoque;  
+  -Gerenciamento de pedidos;  
+  -Gerenciamento de itens do pedido;  
+  -Processamento de pagamentos;  
+  -Adequação à LGPD;  
+  -Auditoria;  
+  -Consulta ao cardápio.  
 
 **TECNOLOGIA USADA**:
 - Python
@@ -90,21 +90,22 @@ RAIZES_API/
   
 **INSTALAÇÃO**:
 
-  Clone o repositório:
-    git clone https://github.com/DenikenLopes/Raizes.git
-  Entre na pasta do projeto:
-    cd RAIZES_API
-  Crie o ambiente virtual:
-    python -m venv venv
-  Ative o ambiente virtual.
-    venv\Scripts\activate
-  Execute a aplicação:
-    uvicorn app.main:app --reload
+Clone o repositório:  
+```   git clone https://github.com/DenikenLopes/Raizes.git ```  
+Entre na pasta do projeto:  
+```   cd RAIZES_API ```  
+Crie o ambiente virtual:  
+```   python -m venv venv ```  
+Ative o ambiente virtual:  
+```   venv\Scripts\activate ```  
+Execute a aplicação:  
+```   uvicorn app.main:app --reload ```  
 
-**BANCO DE DADOS**:
-
-  Por padrão, a aplicação utiliza o SQLite para fins de teste,
+**BANCO DE DADOS**:  
+  
+  DATABASE = "sqlite:///./raizes.db"  
+  Por padrão, a aplicação utiliza o SQLite para fins de teste,  
   a proposta é usar um PostgreSQL com Docker
-  DATABASE = "sqlite:///./raizes.db"
+  
 
   
