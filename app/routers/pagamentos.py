@@ -1,4 +1,6 @@
 from app.schemas.pagamento import CriaPagamento, RespostaPagamento
+from app.auth_usuario import obter_usuario_atual
+from app.models.usuario import Usuario
 from app.models.pagamento import Pagamento
 from app.services.pagamento_mock import pagamento_mock
 
@@ -19,8 +21,9 @@ class CriaPagamento(BaseModel):
     Forma_Pagamento: str
 
 """
-@router.post("/pagamento", response_model=RespostaPagamento, status_code=201)
-def pagamento(dado: CriaPagamento, db: Session = Depends(get_raizes_db)):
+@router.post("/pagamentos", response_model=RespostaPagamento, status_code=201)
+def pagamento(dado: CriaPagamento, db: Session = Depends(get_raizes_db),
+              usuario_atual: Usuario = Depends(obter_usuario_atual)):
 
     # CONSULTAR TABELAS:
 
@@ -30,24 +33,18 @@ def pagamento(dado: CriaPagamento, db: Session = Depends(get_raizes_db)):
     if not pedido:
         raise HTTPException(status_code=404, detail="Pedido não encontrado")
     
-    if pedido.status == "Cancelado":
-        raise HTTPException(
-            status_code=400,
-            detail="Pedido cancelado não pode ser pago"
-        )
+    if pedido.status in ["Cancelado", "Entregue"]:
+        raise HTTPException(status_code=400, detail="Este pedido não pode ser pago")
 
     if pedido.pago:
-        raise HTTPException(
-            status_code=400,
-            detail="Pedido já está pago"
-        )
+        raise HTTPException(status_code=400, detail="Pedido já está pago")
 
     
         # TABELA item_pedido
     itens = db.query(ItemPedido).filter(ItemPedido.pedido_id == dado.pedido_id).all() 
         #itens existe?
     if not itens:
-        raise HTTPException(status_code=404, detail="itens não encontrado")
+        raise HTTPException(status_code=404, detail="Pedido não tem itens")
 
 
     # SOMA VALORES 
