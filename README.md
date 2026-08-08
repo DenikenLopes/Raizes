@@ -93,11 +93,13 @@ RAIZES_API/
 Clone o repositório:  
 ```   git clone https://github.com/DenikenLopes/Raizes.git ```  
 Entre na pasta do projeto:  
-```   cd RAIZES_API ```  
+```   cd Raizes ```  
 Crie o ambiente virtual:  
 ```   python -m venv venv ```  
 Ative o ambiente virtual:  
 ```   venv\Scripts\activate ```  
+Instale o requirements:  
+```   pip install -r requirements.txt ```  
 Execute a aplicação:  
 ```   uvicorn app.main:app --reload ```  
 
