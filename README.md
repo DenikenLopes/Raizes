@@ -102,6 +102,10 @@ Instale o requirements:
 ```   pip install -r requirements.txt ```  
 Execute a aplicação:  
 ```   uvicorn app.main:app --reload ```  
+acesse:
+```   http://localhost:8000/docs ```  
+ou  
+```   http://localhost:8000/docs ```  
 
 **BANCO DE DADOS**:  
   
