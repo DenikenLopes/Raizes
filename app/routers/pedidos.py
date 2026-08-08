@@ -11,6 +11,7 @@ from app.models.pedido import Pedido
 from app.models.cliente import Cliente
 from app.models.item_pedido import ItemPedido
 from app.models.unidade import Unidade
+from app.models.produto import Produto
 
 router = APIRouter()
 
@@ -60,6 +61,35 @@ def cria_pedidos(pedido: CriarPedido, db: Session = Depends(get_raizes_db)):
     db.refresh(novo_pedido)
 
     return novo_pedido
+
+
+@router.get("/pedidos/{pedido_id}/itens")
+def listar_itens(pedido_id: int, db: Session = Depends(get_raizes_db)):
+    pedido = (db.query(Pedido).filter(Pedido.id == pedido_id).first())
+
+    if not pedido:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+
+    itens = (db.query(ItemPedido).filter(ItemPedido.pedido_id == pedido_id).all())
+
+    resposta = []
+
+    for item in itens:
+        produto = (db.query(Produto).filter(Produto.id == item.produto_id).first())
+
+        resposta.append(
+            {
+                "item_id": item.id,
+                "produto_id": item.produto_id,
+                "nome": produto.nome,
+                "quantidade": item.quantidade,
+                "preco_unitario": item.preco_unitario,
+                "subtotal": item.quantidade * item.preco_unitario
+            }
+        )
+
+    return resposta
+
 
 
 @router.get("/pedidos/{pedido_id}")

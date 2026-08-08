@@ -40,11 +40,17 @@ def CriarItem(item: CriaItemPedido, db: Session = Depends(get_raizes_db)):
 
     if not pedido:
         raise HTTPException(status_code=404, detail="Pedido não encontrado")
+
+    if pedido.status in ["Cancelado", "Entregue"]:
+        raise HTTPException(status_code=400, detail="Não é possível adicionar itens a este pedido")
     
     produto = db.query(Produto).filter(Produto.id == item.produto_id).first()
 
     if not produto:
         raise HTTPException(status_code=404, detail="Produto não encontrado")
+
+    if pedido.pago:
+        raise HTTPException(status_code=400, detail="Não é possível alterar um pedido já pago")
     
     estoque = db.query(Estoque).filter(Estoque.produto_id == item.produto_id, Estoque.unidade_id == pedido.unidade_id).first()
     
@@ -73,3 +79,38 @@ def CriarItem(item: CriaItemPedido, db: Session = Depends(get_raizes_db)):
     db.refresh(novo_item)
 
     return novo_item
+
+@router.delete("/itens_pedido/{item_id}")
+def remover_item(item_id: int, db: Session = Depends(get_raizes_db)):
+
+    item = (db.query(ItemPedido).filter(ItemPedido.id == item_id).first())
+
+    if not item:
+        raise HTTPException(status_code=404, detail="Item não encontrado")
+
+    pedido = (db.query(Pedido).filter(Pedido.id == item.pedido_id).first())
+
+    if pedido.pago:
+        raise HTTPException(status_code=400, detail="Não é possível remover item de pedido já pago")
+
+    if pedido.status in ["Cancelado", "Entregue"]:
+        raise HTTPException(status_code=400, detail="Não é possível alterar este pedido")
+
+    estoque = (db.query(Estoque).filter(Estoque.produto_id == item.produto_id, Estoque.unidade_id == pedido.unidade_id).first())
+
+    if estoque:
+        estoque.quantidade += item.quantidade
+
+    dados_item = {
+        "id": item.id,
+        "produto_id": item.produto_id,
+        "quantidade": item.quantidade
+    }
+
+    db.delete(item)
+    db.commit()
+
+    return {
+        "mensagem": "Item removido com sucesso",
+        "item": dados_item
+    }
